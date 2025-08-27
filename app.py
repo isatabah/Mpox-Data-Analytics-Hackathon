@@ -91,12 +91,6 @@ def main():
         st.caption("Interactive insights on outbreak trends, vaccination progress, surveillance, and workforce capacity.")
 
         # Debug: Show current working directory and available files
-        st.info(f"Current working directory: {os.getcwd()}")
-        try:
-            files = os.listdir(".")
-            st.info(f"Available files: {files}")
-        except Exception as e:
-            st.error(f"Error listing files: {e}")
 
         # Try multiple paths for deployment compatibility
         possible_paths = [
@@ -105,13 +99,10 @@ def main():
             os.path.join(os.getcwd(), "mpox_africa_dataset.xlsx")  # Working directory
         ]
         
-        st.info(f"Trying paths: {possible_paths}")
-        
         default_data_path = None
         for path in possible_paths:
             if os.path.exists(path):
                 default_data_path = path
-                st.success(f"Found dataset at: {path}")
                 break
         
         if default_data_path is None:
@@ -129,7 +120,6 @@ def main():
 
         try:
             df = _load_data_cached(default_data_path, uploaded)
-            st.success(f"Data loaded successfully! Shape: {df.shape}")
         except FileNotFoundError:
             st.error("Default dataset not found. Please upload an Excel file using the sidebar.")
             return
@@ -141,8 +131,6 @@ def main():
         date_range, countries, clades, notes = build_sidebar(df)
         filtered = filter_data(df, date_range, countries, clades, notes)
         context_note = make_filter_note(date_range, countries, clades, notes)
-
-        st.success(f"Data filtered successfully! Filtered shape: {filtered.shape}")
 
         tabs = st.tabs(["Findings", "Geography", "Vaccination", "Workforce", "Deep Dives", "Insights", "Recommendations"])
         with tabs[0]:
